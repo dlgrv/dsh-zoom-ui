@@ -35,7 +35,7 @@ A restart is the guaranteed way to activate it; profiles with HMR usually recomp
 | `Cmd`/`Ctrl` + `-`                                               | zoom out one step |
 | `Cmd`/`Ctrl` + `0`                                               | back to 100%      |
 
-Steps: 80 · 90 · 100 · 110 · 125 · 150 · 175 · 200 %. The level is persisted in `localStorage` (`dsh-zoom-ui:level`) and restored on the next launch. For scripting or debugging, the page exposes `__dshZoomUi.get()`, `__dshZoomUi.set(1.25)`, `__dshZoomUi.step(±1)` and `__dshZoomUi.reset()`.
+Steps: 50% → 300% in 5% increments. The level is persisted in `localStorage` (`dsh-zoom-ui:level`) and restored on the next launch. For scripting or debugging, the page exposes `__dshZoomUi.get()`, `__dshZoomUi.set(1.25)`, `__dshZoomUi.step(±1)` and `__dshZoomUi.reset()`.
 
 ## How it works
 

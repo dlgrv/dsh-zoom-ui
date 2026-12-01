@@ -141,17 +141,17 @@ assert.equal(document.documentElement.dataset.dshZoom, '1');
 
 const zoomIn = chord('Equal');
 press(zoomIn);
-assert.equal(zoom(), 1.1, 'Cmd+= steps up');
-assert.equal(store.get('dsh-zoom-ui:level'), '1.1', 'level is persisted');
+assert.equal(zoom(), 1.05, 'Cmd+= steps up in 5% steps');
+assert.equal(store.get('dsh-zoom-ui:level'), '1.05', 'level is persisted');
 assert.equal(zoomIn.defaultPrevented, true, 'the chord is consumed');
-assert.equal(rootStyle.get('zoom'), '1.1', 'the root element carries the zoom');
+assert.equal(rootStyle.get('zoom'), '1.05', 'the root element carries the zoom');
 
 press(chord('Equal'));
 press(chord('Equal'));
-assert.equal(zoom(), 1.5, 'the ladder keeps stepping');
+assert.equal(zoom(), 1.15, 'the ladder keeps stepping');
 
 press(chord('Minus'));
-assert.equal(zoom(), 1.25, 'Cmd+- steps down');
+assert.equal(zoom(), 1.1, 'Cmd+- steps down');
 
 press(chord('Digit0'));
 assert.equal(zoom(), 1, 'Cmd+0 resets');
@@ -163,7 +163,14 @@ assert.equal(zoom(), 1, 'Option+Cmd+= is ignored');
 press(chord('KeyA'));
 assert.equal(zoom(), 1, 'unrelated chords are ignored');
 
-assert.deepEqual(window.__dshZoomUi.levels, [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]);
+assert.deepEqual(
+  window.__dshZoomUi.levels,
+  Array.from({ length: 51 }, (_, i) => Number((0.5 + i * 0.05).toFixed(2))),
+  'ladder walks 50–300% in 5% steps',
+);
+window.__dshZoomUi.set(1);
+assert.equal(window.__dshZoomUi.step(1), 1.05, 'one chord press from 100% gives 105%');
+assert.equal(window.__dshZoomUi.step(-2), 0.95, 'two presses back give 95%');
 
 // A toast mounted lazily (after apply and the last level change) must receive
 // its viewport patch on the next DOM mutation, without a manual chord press.
