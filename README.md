@@ -71,6 +71,18 @@ dsh plugin --profile desktop add "link:$PWD"   # symlinked install, edits are li
 dsh plugin --profile desktop remove dsh-zoom
 ```
 
+## Fork notes
+
+This fork adds project tooling and one behavioral fix, verified by the shipped smoke test:
+
+- **ESLint + Prettier** — `npm run lint`, `npm run format`; configs in `eslint.config.mjs` and `.prettierrc.json`.
+- **Lazy overlay patching** — overlay surfaces that mount _after_ attach (e.g. a lazily created toast)
+  now receive their viewport patch on the next DOM mutation via a `MutationObserver`
+  on `document.documentElement` (childList, subtree). The patch re-render is guarded
+  (`refreshPatch` skips no-op writes), so the observer cannot feed on its own output.
+  Previously such surfaces stayed unpatched until the next manual chord press.
+  Pinned by a smoke-test case; disposal disconnects the observer.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
