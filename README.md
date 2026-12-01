@@ -1,4 +1,4 @@
-# dsh-zoom
+# dsh-zoom-ui
 
 Global UI zoom for the DeepSeek Harness web client: scales the **whole interface** — sidebar, menus, settings, overlays and conversation — from the keyboard.
 
@@ -13,16 +13,16 @@ DeepSeek Harness ships one typography setting, `ui-theme.fontSize`, which affect
 **In the app** — sidebar → **Plugins → Add plugin**, then enter:
 
 ```
-github:DC-507/dsh-zoom
+github:dlgrv/dsh-zoom-ui-ui
 ```
 
-The Host reads the spec, confirms the package is a bundle, and installs it. Choose **Enable now** when the install finishes. (An npm release may follow; that would make the shorter `dsh-zoom` spec work too.)
+The Host reads the spec, confirms the package is a bundle, and installs it. Choose **Enable now** when the install finishes. (An npm release may follow; that would make the shorter `dsh-zoom-ui` spec work too.)
 
 **From a terminal** (bundled CLI):
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add github:DC-507/dsh-zoom
+  plugin --profile desktop add github:dlgrv/dsh-zoom-ui-ui
 ```
 
 A restart is the guaranteed way to activate it; profiles with HMR usually recompose on their own.
@@ -35,7 +35,7 @@ A restart is the guaranteed way to activate it; profiles with HMR usually recomp
 | `Cmd`/`Ctrl` + `-`                                               | zoom out one step |
 | `Cmd`/`Ctrl` + `0`                                               | back to 100%      |
 
-Steps: 80 · 90 · 100 · 110 · 125 · 150 · 175 · 200 %. The level is persisted in `localStorage` (`dsh-zoom:level`) and restored on the next launch. For scripting or debugging, the page exposes `__dshZoom.get()`, `__dshZoom.set(1.25)`, `__dshZoom.step(±1)` and `__dshZoom.reset()`.
+Steps: 80 · 90 · 100 · 110 · 125 · 150 · 175 · 200 %. The level is persisted in `localStorage` (`dsh-zoom-ui:level`) and restored on the next launch. For scripting or debugging, the page exposes `__dshZoomUi.get()`, `__dshZoomUi.set(1.25)`, `__dshZoomUi.step(±1)` and `__dshZoomUi.reset()`.
 
 ## How it works
 
@@ -68,7 +68,7 @@ To iterate against a live install:
 
 ```sh
 dsh plugin --profile desktop add "link:$PWD"   # symlinked install, edits are live after a reload
-dsh plugin --profile desktop remove dsh-zoom
+dsh plugin --profile desktop remove dsh-zoom-ui
 ```
 
 ## Fork notes
@@ -89,7 +89,7 @@ MIT — see [LICENSE](./LICENSE).
 
 ---
 
-# dsh-zoom（中文）
+# dsh-zoom-ui（中文）
 
 DeepSeek Harness Web 客户端的**整体界面缩放**插件：侧栏、菜单、设置、浮层、对话一起放大，用快捷键控制。
 
@@ -101,11 +101,11 @@ DSH 只提供一个排版设置 `ui-theme.fontSize`，而且**只影响对话正
 
 ## 安装
 
-应用内：侧栏 **插件 → Add plugin**，填 `github:DC-507/dsh-zoom`，装完点 **Enable now**。命令行同样可以：
+应用内：侧栏 **插件 → Add plugin**，填 `github:dlgrv/dsh-zoom-ui-ui`，装完点 **Enable now**。命令行同样可以：
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add github:DC-507/dsh-zoom
+  plugin --profile desktop add github:dlgrv/dsh-zoom-ui-ui
 ```
 
 | 快捷键                                     | 动作      |

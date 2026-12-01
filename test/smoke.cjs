@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Smoke test for the dsh-zoom browser half.
+ * Smoke test for the dsh-zoom-ui browser half.
  *
  * Runs the shipped client bundle against a minimal DOM stub: no browser, no
  * DeepSeek Harness, no dependencies. It pins the observable contract that the
@@ -88,7 +88,7 @@ window.__ModuleLoader__ = {
     registered = {
       id: entry.id,
       exports: entry.factory(() => {
-        throw new Error('dsh-zoom must not require another module');
+        throw new Error('dsh-zoom-ui must not require another module');
       }),
     };
   },
@@ -118,7 +118,7 @@ const press = (event) =>
     .filter((listener) => listener.type === 'keydown')
     .forEach((listener) => listener.fn(event));
 
-const zoom = () => window.__dshZoom.get();
+const zoom = () => window.__dshZoomUi.get();
 
 // --- assertions -----------------------------------------------------------
 eval(source);
@@ -142,7 +142,7 @@ assert.equal(document.documentElement.dataset.dshZoom, '1');
 const zoomIn = chord('Equal');
 press(zoomIn);
 assert.equal(zoom(), 1.1, 'Cmd+= steps up');
-assert.equal(store.get('dsh-zoom:level'), '1.1', 'level is persisted');
+assert.equal(store.get('dsh-zoom-ui:level'), '1.1', 'level is persisted');
 assert.equal(zoomIn.defaultPrevented, true, 'the chord is consumed');
 assert.equal(rootStyle.get('zoom'), '1.1', 'the root element carries the zoom');
 
@@ -163,11 +163,11 @@ assert.equal(zoom(), 1, 'Option+Cmd+= is ignored');
 press(chord('KeyA'));
 assert.equal(zoom(), 1, 'unrelated chords are ignored');
 
-assert.deepEqual(window.__dshZoom.levels, [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]);
+assert.deepEqual(window.__dshZoomUi.levels, [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]);
 
 // A toast mounted lazily (after apply and the last level change) must receive
 // its viewport patch on the next DOM mutation, without a manual chord press.
-window.__dshZoom.set(1.5);
+window.__dshZoomUi.set(1.5);
 assert.equal(styleTags[0].textContent, '', 'no patch while no overlay surfaces exist');
 present.add('._toast_l6cvn_6');
 observers[0].callback([], observers[0]);
@@ -182,6 +182,6 @@ assert.equal(observers[0].disconnected, true, 'disposal disconnects the mutation
 assert.equal(rootStyle.has('zoom'), false, 'disposal drops the override');
 assert.equal(rootStyle.has('--dsh-ui-zoom'), false, 'disposal drops the exposed scale');
 assert.equal(styleTags[0].isConnected, false, 'disposal removes the patch tag');
-assert.equal(window.__dshZoom, undefined, 'disposal removes the debug handle');
+assert.equal(window.__dshZoomUi, undefined, 'disposal removes the debug handle');
 
-console.log('dsh-zoom smoke test: ok');
+console.log('dsh-zoom-ui smoke test: ok');
