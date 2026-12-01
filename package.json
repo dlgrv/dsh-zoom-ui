@@ -20,7 +20,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/smoke.cjs"
+    "test": "node test/smoke.cjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [
     "dsh",
@@ -52,5 +55,10 @@
       "inject": [],
       "platform": "web"
     }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1"
   }
 }

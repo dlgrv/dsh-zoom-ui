@@ -8,13 +8,13 @@
  * `apply`/`inject`, walks the zoom ladder on the documented chords, persists the
  * level, ignores unrelated chords, and cleans everything up on disposal.
  */
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
-const bundlePath = path.join(__dirname, "..", "lib", "client.js");
-const source = fs.readFileSync(bundlePath, "utf8");
-const pkg = require("../package.json");
+const bundlePath = path.join(__dirname, '..', 'lib', 'client.js');
+const source = fs.readFileSync(bundlePath, 'utf8');
+const pkg = require('../package.json');
 
 // --- DOM stub -------------------------------------------------------------
 let registered;
@@ -37,12 +37,16 @@ window.localStorage = {
 const element = () => ({
   dataset: {},
   style: {},
-  textContent: "",
+  textContent: '',
   isConnected: false,
   remove() {
     this.isConnected = false;
   },
 });
+
+// Selectors the viewport patch asks about; tests mutate this set to model
+// app surfaces mounting before or after the plugin attaches.
+const present = new Set();
 
 globalThis.document = {
   documentElement: {
@@ -59,14 +63,34 @@ globalThis.document = {
     },
   },
   createElement: element,
-  querySelector: () => null,
+  querySelector: (selector) => (present.has(selector) ? {} : null),
+};
+
+// Minimal MutationObserver stub; tests fire the callback by hand.
+const observers = [];
+globalThis.MutationObserver = class {
+  constructor(callback) {
+    this.callback = callback;
+    this.observing = false;
+    this.disconnected = false;
+    observers.push(this);
+  }
+  observe() {
+    this.observing = true;
+  }
+  disconnect() {
+    this.disconnected = true;
+  }
 };
 
 window.__ModuleLoader__ = {
   load(entry) {
-    registered = { id: entry.id, exports: entry.factory(() => {
-      throw new Error("dsh-zoom must not require another module");
-    }) };
+    registered = {
+      id: entry.id,
+      exports: entry.factory(() => {
+        throw new Error('dsh-zoom must not require another module');
+      }),
+    };
   },
 };
 
@@ -90,16 +114,18 @@ const chord = (code, overrides = {}) => ({
 });
 
 const press = (event) =>
-  listeners.filter((listener) => listener.type === "keydown").forEach((listener) => listener.fn(event));
+  listeners
+    .filter((listener) => listener.type === 'keydown')
+    .forEach((listener) => listener.fn(event));
 
 const zoom = () => window.__dshZoom.get();
 
 // --- assertions -----------------------------------------------------------
 eval(source);
 
-assert.equal(registered.id, pkg.name, "registration id must equal the package name");
-assert.equal(typeof registered.exports.apply, "function", "client half must export apply()");
-assert.ok(Array.isArray(registered.exports.inject), "client half must export an inject array");
+assert.equal(registered.id, pkg.name, 'registration id must equal the package name');
+assert.equal(typeof registered.exports.apply, 'function', 'client half must export apply()');
+assert.ok(Array.isArray(registered.exports.inject), 'client half must export an inject array');
 
 let dispose;
 registered.exports.apply({
@@ -108,41 +134,54 @@ registered.exports.apply({
   },
 });
 
-assert.equal(zoom(), 1, "default level is 100%");
-assert.equal(rootStyle.has("zoom"), false, "100% must not set a zoom override");
-assert.equal(styleTags.length, 1, "one viewport-patch style tag is created");
-assert.equal(document.documentElement.dataset.dshZoom, "1");
+assert.equal(zoom(), 1, 'default level is 100%');
+assert.equal(rootStyle.has('zoom'), false, '100% must not set a zoom override');
+assert.equal(styleTags.length, 1, 'one viewport-patch style tag is created');
+assert.equal(document.documentElement.dataset.dshZoom, '1');
 
-const zoomIn = chord("Equal");
+const zoomIn = chord('Equal');
 press(zoomIn);
-assert.equal(zoom(), 1.1, "Cmd+= steps up");
-assert.equal(store.get("dsh-zoom:level"), "1.1", "level is persisted");
-assert.equal(zoomIn.defaultPrevented, true, "the chord is consumed");
-assert.equal(rootStyle.get("zoom"), "1.1", "the root element carries the zoom");
+assert.equal(zoom(), 1.1, 'Cmd+= steps up');
+assert.equal(store.get('dsh-zoom:level'), '1.1', 'level is persisted');
+assert.equal(zoomIn.defaultPrevented, true, 'the chord is consumed');
+assert.equal(rootStyle.get('zoom'), '1.1', 'the root element carries the zoom');
 
-press(chord("Equal"));
-press(chord("Equal"));
-assert.equal(zoom(), 1.5, "the ladder keeps stepping");
+press(chord('Equal'));
+press(chord('Equal'));
+assert.equal(zoom(), 1.5, 'the ladder keeps stepping');
 
-press(chord("Minus"));
-assert.equal(zoom(), 1.25, "Cmd+- steps down");
+press(chord('Minus'));
+assert.equal(zoom(), 1.25, 'Cmd+- steps down');
 
-press(chord("Digit0"));
-assert.equal(zoom(), 1, "Cmd+0 resets");
-assert.equal(rootStyle.has("zoom"), false, "reset removes the override");
+press(chord('Digit0'));
+assert.equal(zoom(), 1, 'Cmd+0 resets');
+assert.equal(rootStyle.has('zoom'), false, 'reset removes the override');
 
-press(chord("Equal", { altKey: true }));
-assert.equal(zoom(), 1, "Option+Cmd+= is ignored");
+press(chord('Equal', { altKey: true }));
+assert.equal(zoom(), 1, 'Option+Cmd+= is ignored');
 
-press(chord("KeyA"));
-assert.equal(zoom(), 1, "unrelated chords are ignored");
+press(chord('KeyA'));
+assert.equal(zoom(), 1, 'unrelated chords are ignored');
 
 assert.deepEqual(window.__dshZoom.levels, [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]);
 
-dispose();
-assert.equal(rootStyle.has("zoom"), false, "disposal drops the override");
-assert.equal(rootStyle.has("--dsh-ui-zoom"), false, "disposal drops the exposed scale");
-assert.equal(styleTags[0].isConnected, false, "disposal removes the patch tag");
-assert.equal(window.__dshZoom, undefined, "disposal removes the debug handle");
+// A toast mounted lazily (after apply and the last level change) must receive
+// its viewport patch on the next DOM mutation, without a manual chord press.
+window.__dshZoom.set(1.5);
+assert.equal(styleTags[0].textContent, '', 'no patch while no overlay surfaces exist');
+present.add('._toast_l6cvn_6');
+observers[0].callback([], observers[0]);
+assert.ok(
+  styleTags[0].textContent.includes('._toast_l6cvn_6'),
+  'lazy-mounted overlay gets its patch from the mutation observer',
+);
+assert.ok(styleTags[0].textContent.includes('1.5'), 'the patch matches the active level');
 
-console.log("dsh-zoom smoke test: ok");
+dispose();
+assert.equal(observers[0].disconnected, true, 'disposal disconnects the mutation observer');
+assert.equal(rootStyle.has('zoom'), false, 'disposal drops the override');
+assert.equal(rootStyle.has('--dsh-ui-zoom'), false, 'disposal drops the exposed scale');
+assert.equal(styleTags[0].isConnected, false, 'disposal removes the patch tag');
+assert.equal(window.__dshZoom, undefined, 'disposal removes the debug handle');
+
+console.log('dsh-zoom smoke test: ok');

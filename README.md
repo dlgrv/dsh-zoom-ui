@@ -29,11 +29,11 @@ A restart is the guaranteed way to activate it; profiles with HMR usually recomp
 
 ## Shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `Cmd`/`Ctrl` + `=` (also `Cmd`/`Ctrl` + `Shift` + `=`, i.e. `+`) | zoom in one step |
-| `Cmd`/`Ctrl` + `-` | zoom out one step |
-| `Cmd`/`Ctrl` + `0` | back to 100% |
+| Shortcut                                                         | Action            |
+| ---------------------------------------------------------------- | ----------------- |
+| `Cmd`/`Ctrl` + `=` (also `Cmd`/`Ctrl` + `Shift` + `=`, i.e. `+`) | zoom in one step  |
+| `Cmd`/`Ctrl` + `-`                                               | zoom out one step |
+| `Cmd`/`Ctrl` + `0`                                               | back to 100%      |
 
 Steps: 80 · 90 · 100 · 110 · 125 · 150 · 175 · 200 %. The level is persisted in `localStorage` (`dsh-zoom:level`) and restored on the next launch. For scripting or debugging, the page exposes `__dshZoom.get()`, `__dshZoom.set(1.25)`, `__dshZoom.step(±1)` and `__dshZoom.reset()`.
 
@@ -96,11 +96,11 @@ DSH 只提供一个排版设置 `ui-theme.fontSize`，而且**只影响对话正
   plugin --profile desktop add github:DC-507/dsh-zoom
 ```
 
-| 快捷键 | 动作 |
-| --- | --- |
-| `Cmd`/`Ctrl` + `=`（或 `Cmd`+`Shift`+`=`） | 放大一档 |
-| `Cmd`/`Ctrl` + `-` | 缩小一档 |
-| `Cmd`/`Ctrl` + `0` | 回到 100% |
+| 快捷键                                     | 动作      |
+| ------------------------------------------ | --------- |
+| `Cmd`/`Ctrl` + `=`（或 `Cmd`+`Shift`+`=`） | 放大一档  |
+| `Cmd`/`Ctrl` + `-`                         | 缩小一档  |
+| `Cmd`/`Ctrl` + `0`                         | 回到 100% |
 
 档位 80/90/100/110/125/150/175/200%，存在 `localStorage`，重启保留。
 
