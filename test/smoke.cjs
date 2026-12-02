@@ -25,7 +25,10 @@ const rootStyle = new Map();
 globalThis.window = {};
 const window = globalThis.window;
 window.addEventListener = (type, fn, capture) => listeners.push({ type, fn, capture });
-window.removeEventListener = () => {};
+window.removeEventListener = (type, fn, capture) => {
+  const index = listeners.findIndex((l) => l.type === type && l.fn === fn && l.capture === capture);
+  if (index >= 0) listeners.splice(index, 1);
+};
 window.dispatchEvent = () => {};
 
 const store = new Map();
@@ -34,9 +37,26 @@ window.localStorage = {
   setItem: (key, value) => store.set(key, String(value)),
 };
 
+// Scheduled hide-timer of the zoom indicator; tests fire or flush it by hand.
+let hideTimer;
+window.setTimeout = (fn, _delay) => {
+  hideTimer = fn;
+  return 1;
+};
+window.clearTimeout = () => {
+  hideTimer = undefined;
+};
+/** Fire the pending indicator hide-timer, if any. */
+const fireHideTimer = () => {
+  const fn = hideTimer;
+  hideTimer = undefined;
+  if (fn) fn();
+};
+
 const element = () => ({
   dataset: {},
   style: {},
+  cssText: '',
   textContent: '',
   isConnected: false,
   remove() {
@@ -48,12 +68,17 @@ const element = () => ({
 // app surfaces mounting before or after the plugin attaches.
 const present = new Set();
 
+const rootChildren = [];
 globalThis.document = {
   documentElement: {
     dataset: {},
     style: {
       setProperty: (name, value) => rootStyle.set(name, value),
       removeProperty: (name) => rootStyle.delete(name),
+    },
+    appendChild(child) {
+      child.isConnected = true;
+      rootChildren.push(child);
     },
   },
   head: {
@@ -95,6 +120,9 @@ window.__ModuleLoader__ = {
 };
 
 // --- helpers --------------------------------------------------------------
+/** The attached zoom-indicator element, if mounted (the stub array keeps dead nodes). */
+const indicator = () =>
+  rootChildren.find((child) => child.dataset?.pluginZoomUi === 'indicator' && child.isConnected);
 /** Build a keydown-like event; `code` is what the handler matches on. */
 const chord = (code, overrides = {}) => ({
   code,
@@ -190,5 +218,47 @@ assert.equal(rootStyle.has('zoom'), false, 'disposal drops the override');
 assert.equal(rootStyle.has('--dsh-ui-zoom'), false, 'disposal drops the exposed scale');
 assert.equal(styleTags[0].isConnected, false, 'disposal removes the patch tag');
 assert.equal(window.__dshZoomUi, undefined, 'disposal removes the debug handle');
+
+// --- zoom indicator -------------------------------------------------------
+// Re-mount the client (the previous section disposed it): restoring the
+// persisted level alone must NOT flash the pill.
+registered.exports.apply({
+  effect(run) {
+    dispose = run();
+  },
+});
+assert.equal(indicator(), undefined, 'no indicator flash on restore at startup');
+
+// Normalize: jump to 100% (this flash arms a timer; let it elapse).
+window.__dshZoomUi.set(1);
+fireHideTimer();
+assert.equal(indicator().style.opacity, '0', 'pill idle before the next press');
+
+// A chord press flashes the pill with the new percentage…
+press(chord('Equal'));
+const pill = indicator();
+assert.ok(pill, 'chord press mounts the indicator');
+assert.equal(pill.textContent, '105%', 'the pill shows the new percentage');
+assert.equal(pill.isConnected, true, 'the pill is attached to the document root');
+
+// …a second press updates the pill in place…
+press(chord('Minus'));
+assert.equal(pill.textContent, '100%', 'a second press updates the pill in place');
+assert.equal(pill.isConnected, true, 'the pill stays attached until the timer fires');
+
+// …the hide timer fades it out…
+fireHideTimer();
+assert.equal(pill.style.opacity, '0', 'the hide timer fades the pill out');
+
+// …and disposal removes the pill and cancels a pending timer.
+press(chord('Equal'));
+assert.ok(indicator(), 'pill is back after the next press');
+dispose();
+assert.equal(indicator(), undefined, 'disposal removes the pill');
+assert.equal(
+  rootChildren.filter((child) => child.isConnected).length,
+  0,
+  'disposal leaves no attached root children',
+);
 
 console.log('dsh-zoom-ui smoke test: ok');
