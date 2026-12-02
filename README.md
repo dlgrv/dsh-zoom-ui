@@ -10,19 +10,19 @@ DeepSeek Harness ships one typography setting, `ui-theme.fontSize`, which affect
 
 ## Install
 
-**In the app** — sidebar → **Plugins → Add plugin**, then enter:
-
-```
-github:dlgrv/dsh-zoom-ui-ui
+```sh
+npm i dsh-zoom-ui
 ```
 
-The Host reads the spec, confirms the package is a bundle, and installs it. Choose **Enable now** when the install finishes. (An npm release may follow; that would make the shorter `dsh-zoom-ui` spec work too.)
+or in DSH: **Settings → Plugins → Add plugin** → `dsh-zoom-ui`
 
-**From a terminal** (bundled CLI):
+or from source: `github:dlgrv/dsh-zoom-ui`
+
+From a terminal (bundled CLI):
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add github:dlgrv/dsh-zoom-ui-ui
+  plugin --profile desktop add dsh-zoom-ui
 ```
 
 A restart is the guaranteed way to activate it; profiles with HMR usually recompose on their own.
@@ -103,11 +103,11 @@ DSH 只提供一个排版设置 `ui-theme.fontSize`，而且**只影响对话正
 
 ## 安装
 
-应用内：侧栏 **插件 → Add plugin**，填 `github:dlgrv/dsh-zoom-ui-ui`，装完点 **Enable now**。命令行同样可以：
+`npm i dsh-zoom-ui`，或在应用内 **插件 → Add plugin** 填 `dsh-zoom-ui`，或从源码安装 `github:dlgrv/dsh-zoom-ui`。命令行同样可以：
 
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" \
-  plugin --profile desktop add github:dlgrv/dsh-zoom-ui-ui
+  plugin --profile desktop add dsh-zoom-ui
 ```
 
 | 快捷键                                     | 动作      |
@@ -116,7 +116,7 @@ DSH 只提供一个排版设置 `ui-theme.fontSize`，而且**只影响对话正
 | `Cmd`/`Ctrl` + `-`                         | 缩小一档  |
 | `Cmd`/`Ctrl` + `0`                         | 回到 100% |
 
-档位 80/90/100/110/125/150/175/200%，存在 `localStorage`，重启保留。
+档位 50%–300%，每档 5%；每次调整右上角会闪现百分比提示条（跟随应用主题），1.2 秒后隐藏。档位存在 `localStorage`，重启保留。
 
 ## 实现要点
 

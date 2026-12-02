@@ -37,9 +37,9 @@
     "type": "git",
     "url": "git+https://github.com/DC-507/dsh-zoom-ui.git"
   },
-  "homepage": "https://github.com/DC-507/dsh-zoom-ui#readme",
+  "homepage": "https://github.com/dlgrv/dsh-zoom-ui#readme",
   "bugs": {
-    "url": "https://github.com/DC-507/dsh-zoom-ui/issues"
+    "url": "https://github.com/dlgrv/dsh-zoom-ui/issues"
   },
   "author": "DC-507",
   "license": "MIT",
