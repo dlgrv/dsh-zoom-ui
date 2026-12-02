@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- Package metadata: `repository.url` now points to the published repository `github.com/dlgrv/dsh-zoom-ui` instead of a stale `DC-507` path.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
